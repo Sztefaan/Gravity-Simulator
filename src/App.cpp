@@ -109,16 +109,33 @@ App::App() : renderer(appWidth, appHeight), cameraController(renderer.getCamera(
     glfwSetScrollCallback(window, scroll_callback);
     renderer.init(appWidth, appHeight);
     
-    for (unsigned i = 0; i < 5; ++i) // temporary RenderBody generation for testing purposes 
-    {
-        RenderBody b;
-        b.position = glm::vec3(-5.0f + i * 2.5f, 0.0f, 0.0f);
-        b.radius   = 1.0f;
-        b.color    = glm::vec3((i + 1) * 0.2f);
-        b.detail      = i;
-        renderBodies.push_back(b);
-    }
+    // for (unsigned i = 0; i < 5; ++i) // temporary RenderBody generation for testing purposes 
+    // {
+    //     RenderBody b;
+    //     b.position = glm::vec3(-5.0f + i * 2.5f, 0.0f, 0.0f);
+    //     b.radius   = 1.0f;
+    //     b.color    = glm::vec3((i + 1) * 0.2f);
+    //     b.detail      = i;
+    //     renderBodies.push_back(b);
+    // }
+    resetScene();
 
+}
+void App::resetScene(){
+    simulation.clear();
+    simulation.addBody(Body{
+        .position = {0.0, 0.0, -1.0},
+        .velocity = {0.0, -0.5, 0.0},
+        .mass = 1.0,
+        .radius = 0.22,
+    });
+
+    simulation.addBody(Body{
+        .position = {0.0, 0.0, 1.0},
+        .velocity = {0.0, 0.5, 0.0},
+        .mass = 1.0,
+        .radius = 0.22,
+    });
 }
 void App::run()
 {
@@ -145,8 +162,8 @@ void App::run()
         render();
         glfwPollEvents();
     }
-    glfwDestroyWindow(window);
     renderer.shutdown();
+    glfwDestroyWindow(window);
     glfwTerminate();
 }
 
@@ -168,17 +185,36 @@ void App::processInput(double dt)
         dir.y += 1.0f;
     if(glfwGetKey(window, GLFW_KEY_LEFT_CONTROL)==GLFW_PRESS)
         dir.y -= 1.0f;
+    if(glfwGetKey(window, GLFW_KEY_P)==GLFW_PRESS)
+        paused = true;
+    if(glfwGetKey(window, GLFW_KEY_R)==GLFW_PRESS)
+        paused = false;
     cameraController.moveTarget(dir, static_cast<float>(dt));
 
 }
 
 void App::update([[maybe_unused]] double dt)
 {
-    simulation.step(dt);
+    if(!paused){
+       simulation.step(dt);
+    }
 }
 
 void App::render()
 {
+    const auto& bodies = simulation.getBodies();
+    renderBodies.resize(bodies.size());
+    for (std::size_t i = 0; i < bodies.size(); ++i)
+    {
+        const Body& body = bodies[i];
+        RenderBody& visual = renderBodies[i];
+
+        visual.position = glm::vec3(body.position);
+        visual.radius = static_cast<float>(body.radius);
+        visual.color = i == 0
+            ? glm::vec3(0.35f, 0.65f, 1.0f)
+            : glm::vec3(1.0f, 0.55f, 0.25f);
+    }
     renderer.render(renderBodies);
     glfwSwapBuffers(window);
 }

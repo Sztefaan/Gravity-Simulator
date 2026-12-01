@@ -29,6 +29,7 @@ public:
 
 private:
     Shader shader;
-    std::array<Mesh,5> spheres; // spheres geometry
+    // std::array<Mesh,5> spheres; // spheres geometry
+    Mesh sphere;
     Camera camera;
 };

@@ -18,6 +18,8 @@ public:
     void onMouseButton(int button, int action);
     void onCursorPos(double x, double y);
 private:
+    void resetScene();
+    bool paused{false};
     bool drag{false};
     bool firstDrag{true};
     double lastX{0.}, lastY{0.};
