@@ -20,12 +20,14 @@ void Renderer::init(unsigned width, unsigned height)
         "assets/shaders/sphere.vert",
         "assets/shaders/sphere.frag"
     );
+    // might be implemented if faced performance issues 
+    // spheres[0] = MeshGenerator::generateSphere(1, 12, 6);
+    // spheres[1] = MeshGenerator::generateSphere(1, 24, 12);
+    // spheres[2] = MeshGenerator::generateSphere(1, 36, 18);
+    // spheres[3] = MeshGenerator::generateSphere(1, 64, 32);
+    // spheres[4] = MeshGenerator::generateSphere(1, 128, 64);
 
-    spheres[0] = MeshGenerator::generateSphere(1, 12, 6);
-    spheres[1] = MeshGenerator::generateSphere(1, 24, 12);
-    spheres[2] = MeshGenerator::generateSphere(1, 36, 18);
-    spheres[3] = MeshGenerator::generateSphere(1, 64, 32);
-    spheres[4] = MeshGenerator::generateSphere(1, 128, 64);
+    sphere = MeshGenerator::generateSphere(1.f, 36, 18);
     resize(width, height);
 }
 
@@ -56,15 +58,17 @@ void Renderer::render(const std::vector<RenderBody>& bodies)
 
         shader.setMat4("uModel", model);
         shader.setVec3("uColor", b.color);
-        spheres[b.detail].draw();
+        // spheres[b.detail].draw();
+        sphere.draw();
     }
 }
 
 void Renderer::shutdown()
 {
-    for(auto& x : spheres){
-        x.destroy();
-    }
+    // for(auto& x : spheres){
+    //     x.destroy();
+    // }
+    sphere.destroy();
     shader.destroy();
 }
 Camera& Renderer::getCamera() noexcept{

@@ -4,6 +4,7 @@
 #include <GLFW/glfw3.h>
 #include "graphics/Renderer.hpp"
 #include "graphics/CameraController.hpp"
+#include "physics/Simulation.hpp"
 #include <vector>
 
 class App
@@ -17,6 +18,8 @@ public:
     void onMouseButton(int button, int action);
     void onCursorPos(double x, double y);
 private:
+    void resetScene();
+    bool paused{false};
     bool drag{false};
     bool firstDrag{true};
     double lastX{0.}, lastY{0.};
@@ -30,4 +33,7 @@ private:
     Renderer renderer;
     CameraController cameraController;
     std::vector<RenderBody> renderBodies;
+    
+    Simulation simulation;
+    
 };
