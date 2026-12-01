@@ -155,6 +155,13 @@ void App::resetScene(){
         .mass = 1.0,
         .radius = 0.22,
     });
+
+    const auto& bodies = simulation.getBodies();
+    renderBodies.clear();
+    renderBodies.resize(bodies.size());
+    trailSampleCounter = 0;
+    for (std::size_t i = 0; i < bodies.size(); ++i)
+        renderBodies[i].trail.emplace_back(bodies[i].position);
 }
 void App::run()
 {
@@ -213,14 +220,31 @@ void App::processInput(double dt)
         paused = true;
     if(glfwGetKey(window, GLFW_KEY_R)==GLFW_PRESS)
         paused = false;
+    if(glfwGetKey(window, GLFW_KEY_LEFT_ALT)==GLFW_PRESS)
+        resetScene();
     cameraController.moveTarget(dir, static_cast<float>(dt) * cameraMovementSpeed);
 
 }
 
-void App::update([[maybe_unused]] double dt)
+void App::update(double dt)
 {
-    if(!paused){
-       simulation.step(dt);
+    if (paused)
+        return;
+
+    simulation.step(dt);
+
+    constexpr unsigned stepsPerSample = 4;
+    if (++trailSampleCounter < stepsPerSample)
+        return;
+    trailSampleCounter = 0;
+
+    const auto& bodies = simulation.getBodies();
+    for (std::size_t i = 0; i < bodies.size(); ++i)
+    {
+        auto& trail = renderBodies[i].trail;
+        if (trail.size() == RenderBody::maxTrailSamples)
+            trail.pop_front();
+        trail.emplace_back(bodies[i].position);
     }
 }
 
@@ -232,7 +256,6 @@ void App::render()
         {1.0f, 0.82f, 0.35f},
     };
     const auto& bodies = simulation.getBodies();
-    renderBodies.resize(bodies.size());
     for (std::size_t i = 0; i < bodies.size(); ++i)
     {
         const Body& body = bodies[i];

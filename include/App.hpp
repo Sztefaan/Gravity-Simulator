@@ -35,6 +35,7 @@ private:
     Renderer renderer;
     CameraController cameraController;
     std::vector<RenderBody> renderBodies;
+    unsigned trailSampleCounter{0};
     
     Simulation simulation;
     

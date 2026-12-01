@@ -1,6 +1,8 @@
 #include "graphics/Renderer.hpp"
 #include "graphics/MeshGenerator.hpp"
 
+#include <algorithm>
+#include <array>
 #include <vector>
 #include <glad/gl.h>
 #include <glm/glm.hpp>
@@ -67,6 +69,16 @@ void Renderer::init(unsigned width, unsigned height)
 
     stars.init(vertices);
 
+    glGenVertexArrays(1, &trailVao);
+    glGenBuffers(1, &trailVbo);
+    glBindVertexArray(trailVao);
+    glBindBuffer(GL_ARRAY_BUFFER, trailVbo);
+    glBufferData(GL_ARRAY_BUFFER, (RenderBody::maxTrailSamples + 1) * sizeof(glm::vec3),
+                 nullptr, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr);
+    glEnableVertexAttribArray(0);
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
 
     resize(width, height);
 }
@@ -107,6 +119,27 @@ void Renderer::render(const std::vector<RenderBody>& bodies)
     shader.setMat4("uView", camera.getViewMatrix());
     shader.setMat4("uProjection", camera.getProjectionMatrix());
 
+    std::array<glm::vec3, RenderBody::maxTrailSamples + 1> trailVertices;
+    shader.setMat4("uModel", glm::mat4(1.0f));
+    glBindVertexArray(trailVao);
+    glBindBuffer(GL_ARRAY_BUFFER, trailVbo);
+    for (const auto& body : bodies)
+    {
+        if (body.trail.empty())
+            continue;
+
+        const auto sampleCount = std::min(body.trail.size(), RenderBody::maxTrailSamples);
+        std::copy_n(body.trail.end() - sampleCount, sampleCount, trailVertices.begin());
+        trailVertices[sampleCount] = body.position;
+        const auto vertexCount = sampleCount + 1;
+
+        glBufferSubData(GL_ARRAY_BUFFER, 0, vertexCount * sizeof(glm::vec3), trailVertices.data());
+        shader.setVec3("uColor", body.color * 0.45f);
+        glDrawArrays(GL_LINE_STRIP, 0, static_cast<GLsizei>(vertexCount));
+    }
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
     for (const auto& b : bodies)
     {
         glm::mat4 model = glm::translate(glm::mat4(1.0f), b.position);
@@ -121,6 +154,10 @@ void Renderer::render(const std::vector<RenderBody>& bodies)
 
 void Renderer::shutdown()
 {
+    glDeleteBuffers(1, &trailVbo);
+    glDeleteVertexArrays(1, &trailVao);
+    trailVbo = 0;
+    trailVao = 0;
     // for(auto& x : spheres){
     //     x.destroy();
     // }
