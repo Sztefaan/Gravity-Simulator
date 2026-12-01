@@ -16,7 +16,8 @@ public:
     enum class Primitive
     {
         Triangles,
-        Lines
+        Lines,
+        Points
     };
 
     Mesh() = default;   

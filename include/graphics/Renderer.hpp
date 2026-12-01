@@ -31,5 +31,8 @@ private:
     Shader shader;
     // std::array<Mesh,5> spheres; // spheres geometry
     Mesh sphere;
+    Mesh stars;
+    Shader starShader;
+    glm::vec2 framebufferSize{1.0f};
     Camera camera;
 };

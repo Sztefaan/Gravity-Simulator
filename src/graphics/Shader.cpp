@@ -143,6 +143,14 @@ void Shader::setMat4(const char* name, const glm::mat4& matrix) const
 
     glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
 }
+void Shader::setVec2(const char* name, const glm::vec2& value) const
+{
+    const GLint location = glGetUniformLocation(program, name);
+    if (location < 0)
+        throw std::runtime_error(std::string("Uniform not found: ") + name);
+    glUniform2fv(location, 1, glm::value_ptr(value));
+}
+
 void Shader::setVec3(const char* name, const glm::vec3& value) const{
     GLint location = glGetUniformLocation(program, name);
     if(location<0)
