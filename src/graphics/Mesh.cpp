@@ -76,8 +76,13 @@ void Mesh::draw() const
 {
     glBindVertexArray(vao);
 
-    const GLenum mode = primitive == Primitive::Lines ? GL_LINES : GL_TRIANGLES;
-    glDrawArrays(mode, 0, vertexCount);
+    GLenum mode;
+    switch (primitive){
+        case Primitive::Triangles: mode = GL_TRIANGLES; break;
+        case Primitive::Lines: mode = GL_LINES; break;
+        case Primitive::Points: mode = GL_POINTS; break;
+    }
+   glDrawArrays(mode, 0, vertexCount);
 
     glBindVertexArray(0);
 }

@@ -28,11 +28,14 @@ private:
     void update(double dt);
     void render();
 
+    float simulationSpeed{1.f};
+    float cameraMovementSpeed{1.f};
     int appWidth{1920}, appHeight{1080};
     GLFWwindow* window;
     Renderer renderer;
     CameraController cameraController;
     std::vector<RenderBody> renderBodies;
+    unsigned trailSampleCounter{0};
     
     Simulation simulation;
     
