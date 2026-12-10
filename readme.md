@@ -81,6 +81,10 @@ OpenGL draws the textured spheres, star field and orbital trails using GLSL shad
 | [include/](include/) | C++ headers for the application, physics and graphics |
 | [assets/](assets/) | Preset files, GLSL shader sources, textures and screenshots |
 
+## Texture credits
+
+The textures in `assets/textures/` come from [Solar System Scope](https://www.solarsystemscope.com/textures/) and are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Possible improvements
 
 - Generate sphere meshes at five levels of detail.
