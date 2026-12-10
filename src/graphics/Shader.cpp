@@ -132,6 +132,14 @@ void Shader::use() const
     glUseProgram(program);
 }
 
+void Shader::setInt(const char* name, int value) const
+{
+    const GLint location = glGetUniformLocation(program, name);
+    if (location < 0)
+        throw std::runtime_error(std::string("Uniform not found: ") + name);
+    glUniform1i(location, value);
+}
+
 void Shader::setMat4(const char* name, const glm::mat4& matrix) const
 {
     GLint location = glGetUniformLocation(program, name);

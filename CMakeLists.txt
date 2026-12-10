@@ -35,6 +35,7 @@ FetchContent_MakeAvailable(glm)
 
 # OpenGL
 find_package(OpenGL REQUIRED)
+find_package(JPEG REQUIRED)
 FetchContent_Declare(
     imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
@@ -71,7 +72,7 @@ target_include_directories(glad PUBLIC
 # Application
 add_executable(${PROJECT_NAME}
     main.cpp
-    src/App.cpp
+    src/physics/App.cpp
 
     src/graphics/Camera.cpp
     src/graphics/CameraController.cpp
@@ -111,6 +112,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 target_link_libraries(${PROJECT_NAME} PRIVATE
     glfw
     OpenGL::GL
+    JPEG::JPEG
     glad
     glm::glm
     imgui

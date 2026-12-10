@@ -159,6 +159,9 @@ void App::resetScene(){
     const auto& bodies = simulation.getBodies();
     renderBodies.clear();
     renderBodies.resize(bodies.size());
+    renderBodies[0].texture = RenderBody::Texture::Star;
+    renderBodies[1].texture = RenderBody::Texture::Mars;
+    renderBodies[2].texture = RenderBody::Texture::Jupiter;
     trailSampleCounter = 0;
     for (std::size_t i = 0; i < bodies.size(); ++i)
         renderBodies[i].trail.emplace_back(bodies[i].position);
