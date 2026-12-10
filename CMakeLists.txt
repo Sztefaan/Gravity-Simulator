@@ -72,6 +72,7 @@ target_include_directories(glad PUBLIC
 add_executable(${PROJECT_NAME}
     main.cpp
     src/App.cpp
+    src/Preset.cpp
 
     src/graphics/Camera.cpp
     src/graphics/CameraController.cpp
@@ -88,6 +89,7 @@ add_executable(${PROJECT_NAME}
     src/physics/Integrator.cpp
     
     include/App.hpp
+    include/Preset.hpp
     
     include/graphics/Camera.hpp
     include/graphics/CameraController.hpp
