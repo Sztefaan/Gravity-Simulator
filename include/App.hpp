@@ -2,6 +2,7 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+#include "graphics/RenderBody.hpp"
 #include "graphics/Renderer.hpp"
 #include "graphics/CameraController.hpp"
 #include "physics/Simulation.hpp"

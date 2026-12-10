@@ -113,15 +113,6 @@ App::App() : renderer(appWidth, appHeight), cameraController(renderer.getCamera(
     glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
     renderer.init(framebufferWidth, framebufferHeight);
     
-    // for (unsigned i = 0; i < 5; ++i) // temporary RenderBody generation for testing purposes 
-    // {
-    //     RenderBody b;
-    //     b.position = glm::vec3(-5.0f + i * 2.5f, 0.0f, 0.0f);
-    //     b.radius   = 1.0f;
-    //     b.color    = glm::vec3((i + 1) * 0.2f);
-    //     b.detail      = i;
-    //     renderBodies.push_back(b);
-    // }
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
@@ -164,7 +155,7 @@ void App::resetScene(){
     renderBodies[2].texture = RenderBody::Texture::Jupiter;
     trailSampleCounter = 0;
     for (std::size_t i = 0; i < bodies.size(); ++i)
-        renderBodies[i].trail.emplace_back(bodies[i].position);
+        renderBodies[i].trail.addSample(glm::vec3(bodies[i].position));
 }
 void App::run()
 {
@@ -243,12 +234,7 @@ void App::update(double dt)
 
     const auto& bodies = simulation.getBodies();
     for (std::size_t i = 0; i < bodies.size(); ++i)
-    {
-        auto& trail = renderBodies[i].trail;
-        if (trail.size() == RenderBody::maxTrailSamples)
-            trail.pop_front();
-        trail.emplace_back(bodies[i].position);
-    }
+        renderBodies[i].trail.addSample(glm::vec3(bodies[i].position));
 }
 
 void App::render()
