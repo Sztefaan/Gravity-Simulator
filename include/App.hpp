@@ -2,10 +2,13 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+#include "Preset.hpp"
+#include "graphics/RenderBody.hpp"
 #include "graphics/Renderer.hpp"
 #include "graphics/CameraController.hpp"
 #include "physics/Simulation.hpp"
 #include <vector>
+#include <string>
 
 class App
 {
@@ -18,7 +21,13 @@ public:
     void onMouseButton(int button, int action);
     void onCursorPos(double x, double y);
 private:
+    void selectPreset(const std::filesystem::path& path);
+    void drawPresetSelector();
     void resetScene();
+    std::vector<PresetBody> initialBodies;
+    std::vector<std::filesystem::path> presetFiles;
+    std::string activePresetName;
+    std::string presetError;
     bool paused{false};
     bool drag{false};
     bool firstDrag{true};

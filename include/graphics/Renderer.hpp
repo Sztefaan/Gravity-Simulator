@@ -1,29 +1,13 @@
 #pragma once
 
+#include "BodyTextures.hpp"
 #include "Mesh.hpp"
 #include "Shader.hpp"
 #include "Camera.hpp"
-#include <array>
-#include <cstddef>
-#include <deque>
+#include "RenderBody.hpp"
+#include "TrailRenderer.hpp"
 
-struct RenderBody
-{
-    enum class Texture { None, Star, Mars, Jupiter };
-
-    static constexpr std::size_t maxTrailSamples = 90;
-
-    glm::vec3 position{0.0f};
-    float radius = 1.0f;
-    glm::vec3 color{1.0f};
-    unsigned detail = 0; 
-    std::deque<glm::vec3> trail;
-    Texture texture = Texture::None;
-};
-// struct RenderStyle{
-//     glm::vec3 color{1.0f};
-//     unsigned detail = 0; 
-// };
+#include <vector>
 
 class Renderer
 {
@@ -37,13 +21,11 @@ public:
 
 private:
     Shader shader;
-    // std::array<Mesh,5> spheres; // spheres geometry
     Mesh sphere;
-    std::array<unsigned int, 4> bodyTextures{};
+    BodyTextures bodyTextures;
     Mesh stars;
     Shader starShader;
-    unsigned int trailVao{0};
-    unsigned int trailVbo{0};
+    TrailRenderer trailRenderer;
     glm::vec2 framebufferSize{1.0f};
     Camera camera;
 };

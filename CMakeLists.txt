@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.22)
 
 project(gravity_simulator LANGUAGES C CXX)
@@ -72,11 +71,15 @@ target_include_directories(glad PUBLIC
 # Application
 add_executable(${PROJECT_NAME}
     main.cpp
-    src/physics/App.cpp
+    src/App.cpp
+    src/Preset.cpp
 
     src/graphics/Camera.cpp
     src/graphics/CameraController.cpp
+    src/graphics/BodyTextures.cpp
     src/graphics/Renderer.cpp
+    src/graphics/Trail.cpp
+    src/graphics/TrailRenderer.cpp
     src/graphics/Shader.cpp
     src/graphics/Mesh.cpp
     src/graphics/MeshGenerator.cpp
@@ -86,10 +89,15 @@ add_executable(${PROJECT_NAME}
     src/physics/Integrator.cpp
     
     include/App.hpp
+    include/Preset.hpp
     
     include/graphics/Camera.hpp
     include/graphics/CameraController.hpp
+    include/graphics/BodyTextures.hpp
+    include/graphics/RenderBody.hpp
     include/graphics/Renderer.hpp
+    include/graphics/Trail.hpp
+    include/graphics/TrailRenderer.hpp
     include/graphics/Shader.hpp
     include/graphics/MeshGenerator.hpp
 

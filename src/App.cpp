@@ -9,6 +9,10 @@
 #include <iterator>
 #include <stdexcept>
 
+namespace {
+const std::filesystem::path presetDirectory{"assets/preset_simulations"};
+}
+
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     if (width == 0 || height == 0) return;
@@ -113,59 +117,78 @@ App::App() : renderer(appWidth, appHeight), cameraController(renderer.getCamera(
     glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
     renderer.init(framebufferWidth, framebufferHeight);
     
-    // for (unsigned i = 0; i < 5; ++i) // temporary RenderBody generation for testing purposes 
-    // {
-    //     RenderBody b;
-    //     b.position = glm::vec3(-5.0f + i * 2.5f, 0.0f, 0.0f);
-    //     b.radius   = 1.0f;
-    //     b.color    = glm::vec3((i + 1) * 0.2f);
-    //     b.detail      = i;
-    //     renderBodies.push_back(b);
-    // }
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 400 core");
+    selectPreset(presetDirectory / "three_body.txt");
+}
+
+void App::selectPreset(const std::filesystem::path& path)
+{
+    try
+    {
+        initialBodies = loadPreset(path);
+    }
+    catch (const std::runtime_error& error)
+    {
+        presetError = error.what();
+        return;
+    }
     resetScene();
-
+    activePresetName = path.filename().string();
+    presetError.clear();
 }
-void App::resetScene(){
+
+void App::resetScene()
+{
     simulation.clear();
-
-    // The paths start in the YZ plane, facing the default camera.
-    const glm::dvec3 firstVelocity{0.0, 0.47, 0.46};
-    const glm::dvec3 secondVelocity{0.0, 0.45, 0.49};
-    simulation.addBody(Body{
-        .position = {0.0, 0.24, -0.97},
-        .velocity = firstVelocity,
-        .mass = 1.0,
-        .radius = 0.18,
-    });
-
-    simulation.addBody(Body{
-        .position = {0.0, -0.24, 0.97},
-        .velocity = secondVelocity,
-        .mass = 1.0,
-        .radius = 0.18,
-    });
-
-    simulation.addBody(Body{
-        .position = {0.0, 0.0, 0.0},
-        .velocity = -(firstVelocity + secondVelocity),
-        .mass = 1.0,
-        .radius = 0.22,
-    });
-
-    const auto& bodies = simulation.getBodies();
     renderBodies.clear();
-    renderBodies.resize(bodies.size());
-    renderBodies[0].texture = RenderBody::Texture::Star;
-    renderBodies[1].texture = RenderBody::Texture::Mars;
-    renderBodies[2].texture = RenderBody::Texture::Jupiter;
+    renderBodies.reserve(initialBodies.size());
+    for (const auto& entry : initialBodies)
+    {
+        simulation.addBody(entry.body);
+        auto& visual = renderBodies.emplace_back();
+        visual.texture = entry.texture;
+        visual.trail.addSample(glm::vec3(entry.body.position));
+    }
     trailSampleCounter = 0;
-    for (std::size_t i = 0; i < bodies.size(); ++i)
-        renderBodies[i].trail.emplace_back(bodies[i].position);
 }
+
+void App::drawPresetSelector()
+{
+    const char* preview = activePresetName.empty() ? "Wybierz plik" : activePresetName.c_str();
+    if (ImGui::BeginCombo("Preset", preview))
+    {
+        if (ImGui::IsWindowAppearing())
+        {
+            presetFiles.clear();
+            try
+            {
+                for (const auto& entry : std::filesystem::directory_iterator(presetDirectory))
+                    if (entry.path().extension() == ".txt" && entry.is_regular_file())
+                        presetFiles.push_back(entry.path());
+                std::sort(presetFiles.begin(), presetFiles.end());
+            }
+            catch (const std::filesystem::filesystem_error& error)
+            {
+                presetError = error.what();
+            }
+        }
+        if (presetFiles.empty())
+            ImGui::TextDisabled("Brak plikow .txt");
+        for (const auto& path : presetFiles)
+        {
+            const auto name = path.filename().string();
+            if (ImGui::Selectable(name.c_str(), name == activePresetName))
+                selectPreset(path);
+        }
+        ImGui::EndCombo();
+    }
+    if (!presetError.empty())
+        ImGui::TextWrapped("%s", presetError.c_str());
+}
+
 void App::run()
 {
     constexpr double fixedDt = 1.0 / 120.0;
@@ -223,8 +246,6 @@ void App::processInput(double dt)
         paused = true;
     if(glfwGetKey(window, GLFW_KEY_R)==GLFW_PRESS)
         paused = false;
-    if(glfwGetKey(window, GLFW_KEY_LEFT_ALT)==GLFW_PRESS)
-        resetScene();
     cameraController.moveTarget(dir, static_cast<float>(dt) * cameraMovementSpeed);
 
 }
@@ -243,12 +264,7 @@ void App::update(double dt)
 
     const auto& bodies = simulation.getBodies();
     for (std::size_t i = 0; i < bodies.size(); ++i)
-    {
-        auto& trail = renderBodies[i].trail;
-        if (trail.size() == RenderBody::maxTrailSamples)
-            trail.pop_front();
-        trail.emplace_back(bodies[i].position);
-    }
+        renderBodies[i].trail.addSample(glm::vec3(bodies[i].position));
 }
 
 void App::render()
@@ -274,8 +290,12 @@ void App::render()
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
+    if (ImGui::IsKeyPressed(ImGuiKey_LeftAlt, false))
+        resetScene();
+
     if (ImGui::Begin("Symulacja"))
     {
+        drawPresetSelector();
         ImGui::SliderFloat("Predkosc", &simulationSpeed, 0.25f, 4.0f, "%.2fx");
         ImGui::SliderFloat("Predkosc kamery", &cameraMovementSpeed, 0.25f, 4.0f, "%.2fx");
         ImGui::Checkbox("Pauza", &paused);
