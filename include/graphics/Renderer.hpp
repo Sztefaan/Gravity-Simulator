@@ -21,7 +21,6 @@ public:
 
 private:
     Shader shader;
-    // std::array<Mesh,5> spheres; // spheres geometry
     Mesh sphere;
     BodyTextures bodyTextures;
     Mesh stars;

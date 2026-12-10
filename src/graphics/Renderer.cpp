@@ -21,12 +21,6 @@ void Renderer::init(unsigned width, unsigned height)
         "assets/shaders/sphere.vert",
         "assets/shaders/sphere.frag"
     );
-    // might be implemented if faced performance issues 
-    // spheres[0] = MeshGenerator::generateSphere(1, 12, 6);
-    // spheres[1] = MeshGenerator::generateSphere(1, 24, 12);
-    // spheres[2] = MeshGenerator::generateSphere(1, 36, 18);
-    // spheres[3] = MeshGenerator::generateSphere(1, 64, 32);
-    // spheres[4] = MeshGenerator::generateSphere(1, 128, 64);
 
     sphere = MeshGenerator::generateSphere(1.f, 36, 18);
 
@@ -57,7 +51,6 @@ void Renderer::init(unsigned width, unsigned height)
         star.v = 0.4f + 0.6f * brightness;
         for (const glm::vec2& corner : corners)
         {
-            // The star mesh uses the normal attribute for quad corner coordinates.
             star.normal[0] = corner.x;
             star.normal[1] = corner.y;
             vertices.push_back(star);
@@ -120,7 +113,6 @@ void Renderer::render(const std::vector<RenderBody>& bodies)
         shader.setMat4("uModel", model);
         shader.setVec3("uColor", b.color);
         shader.setInt("uUseTexture", bodyTextures.bind(b.texture));
-        // spheres[b.detail].draw();
         sphere.draw();
     }
     bodyTextures.bind(RenderBody::Texture::None);
@@ -130,9 +122,6 @@ void Renderer::shutdown()
 {
     bodyTextures.destroy();
     trailRenderer.destroy();
-    // for(auto& x : spheres){
-    //     x.destroy();
-    // }
     stars.destroy();
     starShader.destroy();
     sphere.destroy();
