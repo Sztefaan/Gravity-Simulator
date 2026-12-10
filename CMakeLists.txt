@@ -72,7 +72,7 @@ target_include_directories(glad PUBLIC
 # Application
 add_executable(${PROJECT_NAME}
     main.cpp
-    src/physics/App.cpp
+    src/App.cpp
 
     src/graphics/Camera.cpp
     src/graphics/CameraController.cpp
